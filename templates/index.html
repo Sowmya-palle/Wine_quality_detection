@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Wine Quality Classification</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(
+        135deg,
+        #101c35,
+        #203c55,
+        #174c59
+    );
+    color: #26344b;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* LEFT SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background: #101b32;
+    padding: 30px 20px;
+    text-align: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #42d6bd;
+    margin-bottom: 40px;
+}
+
+.profile-img {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #42d6bd;
+}
+
+.avatar-fallback {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    background: #087f80;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    font-size: 35px;
+    font-weight: bold;
+    border: 4px solid #42d6bd;
+}
+
+.sidebar h2 {
+    font-size: 19px;
+    margin-top: 15px;
+    color: white;
+}
+
+.sidebar p {
+    color: #b7c8d8;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.menu {
+    margin-top: 40px;
+    padding: 14px;
+    background: #244b58;
+    color: #55e0c7;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+/* MAIN SECTION */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.heading {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.description {
+    color: #d0e0eb;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+/* CARDS */
+
+.content {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    min-width: 0;
+}
+
+.card h2 {
+    color: #173b4b;
+    margin-top: 0;
+}
+
+/* INPUT FIELDS */
+
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 7px;
+    color: #315267;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbdde1;
+    border-radius: 7px;
+    outline: none;
+    background: #f8fcfd;
+}
+
+input:focus {
+    border-color: #12a994;
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+button {
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.predict {
+    flex: 1;
+    background: linear-gradient(
+        135deg,
+        #087f80,
+        #19b99f
+    );
+    color: white;
+}
+
+.predict:hover {
+    background: #086c6d;
+}
+
+.reset {
+    background: #e5f1f2;
+    color: #176b70;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* OUTPUT */
+
+.result {
+    padding: 15px;
+    border: 1px solid #dce9eb;
+    border-radius: 9px;
+    margin-top: 12px;
+    background: #fbfefe;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.result-header strong {
+    font-size: 13px;
+}
+
+.status {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 6px;
+    border-radius: 15px;
+}
+
+.yes {
+    background: #d9f6e9;
+    color: #087b50;
+}
+
+.no {
+    background: #edf0f4;
+    color: #657386;
+}
+
+/* CONFIDENCE BAR */
+
+.bar {
+    height: 7px;
+    background: #e5edef;
+    margin-top: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #087f80,
+        #38d6ae
+    );
+}
+
+.confidence {
+    font-size: 11px;
+    text-align: right;
+    color: #728493;
+    margin-top: 6px;
+}
+
+/* SUMMARY */
+
+.summary {
+    margin-top: 15px;
+    padding: 15px;
+    background: #e4f7f3;
+    color: #12665e;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.empty {
+    padding: 35px 15px;
+    text-align: center;
+    color: #81909d;
+    background: #f7fbfc;
+    border: 1px dashed #cbdde1;
+    border-radius: 9px;
+}
+
+#error {
+    color: #d13d50;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+
+    .content {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 650px) {
+
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .main {
+        padding: 20px;
+    }
+
+    .input-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .heading {
+        font-size: 25px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            VINO LAB
+        </div>
+
+        <img
+            src="{{ url_for('static', filename='profile.png') }}"
+            class="profile-img"
+            alt="Profile Image"
+            onerror="this.style.display='none'; document.getElementById('avatarFallback').style.display='flex';"
+        >
+
+        <div
+            class="avatar-fallback"
+            id="avatarFallback"
+            style="display:none;"
+        >
+            PS
+        </div>
+
+        <h2>Palle sowmya</h2>
+
+        <p>sowmyapalle81@gmail.com</p>
+
+        <div class="menu">
+            Multi-Label Classification
+        </div>
+
+    </aside>
+
+
+    <!-- RIGHT MAIN CONTENT -->
+
+    <main class="main">
+
+        <h1 class="heading">
+            Wine Quality Classifier
+        </h1>
+
+        <p class="description">
+            Enter wine chemical measurements to predict
+            multiple quality labels using Machine Learning.
+        </p>
+
+
+        <div class="content">
+
+            <!-- INPUT CARD -->
+
+            <section class="card">
+
+                <h2>Wine Measurements</h2>
+
+                <p style="color:#778899;font-size:13px;">
+                    Enter all 11 feature values.
+                </p>
+
+                <form id="predictionForm">
+
+                    <div class="input-grid">
+
+                        {% for feature, value in defaults.items() %}
+
+                        <div>
+
+                            <label for="{{ feature }}">
+                                {{ feature.title() }}
+                            </label>
+
+                            <input
+                                type="number"
+                                step="any"
+                                id="{{ feature }}"
+                                name="{{ feature }}"
+                                value="{{ value }}"
+                                required
+                            >
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="buttons">
+
+                        <button
+                            type="submit"
+                            class="predict"
+                            id="predictBtn"
+                        >
+                            Predict
+                        </button>
+
+                        <button
+                            type="reset"
+                            class="reset"
+                        >
+                            Reset
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div id="error"></div>
+
+            </section>
+
+
+            <!-- OUTPUT CARD -->
+
+            <section class="card">
+
+                <h2>Prediction Output</h2>
+
+                <p style="color:#778899;font-size:13px;">
+                    Multi-label classification results
+                </p>
+
+                <div id="output" class="empty">
+
+                    Prediction results will appear here.
+
+                    <br><br>
+
+                    Enter wine values and click Predict.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+const form = document.getElementById("predictionForm");
+
+const output = document.getElementById("output");
+
+const errorBox = document.getElementById("error");
+
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    errorBox.textContent = "";
+
+    const formData = new FormData(form);
+
+    const features = {};
+
+    formData.forEach((value, key) => {
+
+        features[key] = value;
+
+    });
+
+    const button = document.getElementById("predictBtn");
+
+    button.disabled = true;
+
+    button.textContent = "Predicting...";
+
+    try {
+
+        const response = await fetch("/predict", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(features)
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Prediction failed");
+        }
+
+        output.className = "";
+
+        output.innerHTML = "";
+
+
+        // Display each label
+
+        data.results.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "result";
+
+
+            const header = document.createElement("div");
+
+            header.className = "result-header";
+
+
+            const name = document.createElement("strong");
+
+            name.textContent = item.label;
+
+
+            const status = document.createElement("span");
+
+            status.className = item.prediction
+                ? "status yes"
+                : "status no";
+
+            status.textContent = item.prediction
+                ? "PREDICTED"
+                : "NOT PREDICTED";
+
+
+            header.append(name, status);
+
+
+            const bar = document.createElement("div");
+
+            bar.className = "bar";
+
+
+            const fill = document.createElement("div");
+
+            fill.className = "fill";
+
+            fill.style.width = item.confidence + "%";
+
+
+            bar.appendChild(fill);
+
+
+            const confidence = document.createElement("div");
+
+            confidence.className = "confidence";
+
+            confidence.textContent =
+                "Confidence: " + item.confidence + "%";
+
+
+            card.append(header, bar, confidence);
+
+            output.appendChild(card);
+
+        });
+
+
+        // Final predicted labels
+
+        const summary = document.createElement("div");
+
+        summary.className = "summary";
+
+        summary.textContent =
+            "Predicted Labels: " +
+            (
+                data.predicted_labels.length
+                ? data.predicted_labels.join(", ")
+                : "No labels predicted"
+            );
+
+        output.appendChild(summary);
+
+    }
+
+    catch(error) {
+
+        errorBox.textContent = error.message;
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent = "Predict";
+
+    }
+
+});
+
+
+// Reset output
+
+form.addEventListener("reset", function() {
+
+    output.className = "empty";
+
+    output.textContent =
+        "Prediction results will appear here.";
+
+    errorBox.textContent = "";
+
+});
+
+</script>
+
+</body>
+
+</html>
